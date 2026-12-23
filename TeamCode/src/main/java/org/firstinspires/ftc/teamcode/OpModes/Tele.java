@@ -2,11 +2,16 @@ package org.firstinspires.ftc.teamcode.OpModes;
 
 //package org.firstinspires.ftc.teamcode.opmode;
 
+import static org.firstinspires.ftc.teamcode.subsystem.Shooter.far;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 //import com.pedropathing.math.BezierPoint;
 //import com.pedropathing.util.Timer;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.ManualDrive;
+import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.command.CommandOpMode;
@@ -64,24 +69,21 @@ public class Tele extends CommandOpMode {
     @Override
     public void loop() {
         r.periodic();
-        double forward = -gamepad1.left_stick_y;
-        double lateral = gamepad1.left_stick_x;
-        double turn = gamepad1.right_stick_x;
-        r.f.manual(forward, lateral, turn);
+        Pose robotPose = r.f.pose();
 
-
-        r.s.setPower(shootTarget+VelAdj);
+        r.s.setTarget(shootTarget+VelAdj);
 
         if (gamepad1.squareWasPressed()) {
-            r.s.FarPow();
+            shootTarget = 1200;
             VelAdj = 0;
         }
         if (gamepad1.circleWasPressed()) {
-            r.s.NearPow();
+            shootTarget = 1400;
             VelAdj = 0;
         }
-        if (gamepad1.xWasPressed()){
-            r.s.off();
+        if (gamepad1.crossWasPressed()){
+            shootTarget = 0;
+            VelAdj = 0;
         }
 
 
@@ -122,15 +124,32 @@ public class Tele extends CommandOpMode {
             r.g.flipDown();
         }else{
             r.g.flipUp();
+        }
+        if (gamepad1.optionsWasPressed()){
+            field = !field;}
 
+        if (gamepad1.psWasPressed()){
+            //Sets pose by wall, center tile facing out as new home
+            Pose psPose = new Pose(9,92,Math.toRadians(0));
+            r.f.setPose(psPose);
         }
 
-//        if (!hold)       I think hold mode is obslete
-//            if (field)
-//                r.f.setTeleOpDrive(speed * -gamepad1.left_stick_y, speed * -gamepad1.left_stick_x, speed * -gamepad1.right_stick_x, false, r.a == Alliance.BLUE ? Math.toRadians(180) : 0);
-//            else
-//                r.f.setTeleOpDrive(speed * -gamepad1.left_stick_y, speed * -gamepad1.left_stick_x, speed * -gamepad1.right_stick_x, true);
-
+        if (!hold)      // I think hold mode is obslete
+            if (field) {
+                DrivePowers powers = ManualDrive.fieldCentric(
+                        -gamepad1.left_stick_y,
+                        -gamepad1.left_stick_x,
+                        -gamepad1.right_stick_x,
+                        r.f.pose().heading()
+                );
+                r.f.manual(powers);
+            }else {
+                r.f.manual(
+                        -gamepad1.left_stick_y,
+                        -gamepad1.left_stick_x,
+                        -gamepad1.right_stick_x
+                );
+            }
 /*
 
 
@@ -249,24 +268,21 @@ public class Tele extends CommandOpMode {
 
 
         multipleTelemetry.addData("LoopTime Hz", r.getLoopTimeHz());
-        //multipleTelemetry.addData("Abs X", Math.abs(r.getShootTarget().getX()-r.f.getPose().getX()));
-        //multipleTelemetry.addData("Abs Y", Math.abs(r.getShootTarget().getY()-r.f.getPose().getY()));
+        multipleTelemetry.addData("Robot X", robotPose.x());
+        multipleTelemetry.addData("Robot Y", robotPose.y());
+        multipleTelemetry.addData("Robot Y", Math.toDegrees(robotPose.heading()));
         multipleTelemetry.addData("Shoot Target", shootTarget);
         multipleTelemetry.addLine();
         //multipleTelemetry.addData("Follower Pose", r.f.getPose().toString());
         multipleTelemetry.addData("Shooter Velocity", r.s.getVelocity());
         multipleTelemetry.addData("Shooter Target", r.s.getTarget());
+        multipleTelemetry.addData("Current Adj", VelAdj);
         multipleTelemetry.addData("Shooter Distance", dist);
         //multipleTelemetry.addData("Turret Yaw", r.t.getYaw());
         //multipleTelemetry.addData("Turret Target", r.t.getTurretTarget());
         //multipleTelemetry.addData("Turret Ticks", r.t.getTurret());
         multipleTelemetry.addData("Shooter On", shoot);
-        multipleTelemetry.addData("Gate Closed", r.g.isDown());
-        multipleTelemetry.addData("Automatic Flipping Running", autoFlipping);
-        //multipleTelemetry.addData("Automatic Flipping Timer", autoFlipTimer.getElapsedTimeSeconds());
-        multipleTelemetry.addLine("Manual Flipper: " + manualFlip);
         multipleTelemetry.addData("Distance from Target", dist);
-        multipleTelemetry.addData("Manual Shooter + Turret", manual);
         multipleTelemetry.addData("Field Centric", field);
         multipleTelemetry.addData("Hold Position", hold);
         multipleTelemetry.update();
