@@ -39,6 +39,7 @@ public class OneandPark extends CommandOpMode {
     public boolean shoot = false, manual = false, field = true, hold = false, autoFlipping = false, manualFlip = false;
     public double intakeOn = 0, dist, speed = 1;
     public static double shootTarget = 1190;
+    public static double shoothold = 5000;
     //private final Timer flipUpTimer = new Timer(), autoFlipTimer = new Timer();
     public double VelAdj;
     public boolean flowerDown;
@@ -67,7 +68,9 @@ public class OneandPark extends CommandOpMode {
                 r.s.near(),
                 r.t.up(),
                 r.i.in(),
-                waitMs(5000),
+                waitMs(shoothold),
+                r.t.off(),
+                r.i.idle(),
                 follow(r.f, park())
         );
     }
@@ -78,7 +81,7 @@ public class OneandPark extends CommandOpMode {
     public void init() {
         Scheduler.reset();
         r = new Robot(hardwareMap, a);
-        r.f.setPose(oneandThree);
+        r.f.setPose(oneandThree);       ///change here for starting point
         r.f.update();
 
 
