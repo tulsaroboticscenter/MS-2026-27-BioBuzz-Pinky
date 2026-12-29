@@ -61,7 +61,7 @@ public class FlowerandPark extends CommandOpMode {
 
     public Command autoRoutine() {
         return sequential(
-                waitMs(5000),
+                waitMs(9000),
                 r.s.near(),
                 r.t.up(),
                 r.i.in(),
