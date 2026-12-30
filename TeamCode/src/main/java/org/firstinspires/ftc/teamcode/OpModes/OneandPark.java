@@ -39,7 +39,7 @@ public class OneandPark extends CommandOpMode {
     public boolean shoot = false, manual = false, field = true, hold = false, autoFlipping = false, manualFlip = false;
     public double intakeOn = 0, dist, speed = 1;
     public static double shootTarget = 1190;
-    public static double shoothold = 5000;
+    public static double shoothold = 4000;
     //private final Timer flipUpTimer = new Timer(), autoFlipTimer = new Timer();
     public double VelAdj;
     public boolean flowerDown;
