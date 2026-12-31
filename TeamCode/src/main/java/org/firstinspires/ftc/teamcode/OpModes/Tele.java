@@ -150,6 +150,13 @@ public class Tele extends CommandOpMode {
                         -gamepad1.right_stick_x
                 );
             }
+
+
+        if (gamepad2.dpad_left) {
+            Robot.isRightTilt = false;
+        } else if (gamepad2.dpad_right) {
+            Robot.isRightTilt = true;
+        }
 /*
 
 

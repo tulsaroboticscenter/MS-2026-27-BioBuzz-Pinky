@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystem.*;
 import org.firstinspires.ftc.teamcode.util.Alliance;
 import org.firstinspires.ftc.teamcode.util.Alliance;
+import com.pedropathing.api.PoseFactory;
 //import org.firstinspires.ftc.teamcode.config.vision.Limelight;
 
 import java.util.List;
@@ -29,7 +30,7 @@ public class Robot {
     public final Follower f;
     public Alliance a;
 
-
+    public static boolean isRightTilt = false;
     //private final Timer loop = new Timer();
     public double loops = 0, lastLoop = 0, loopTime = 0;
     public static Pose defaultPose = new Pose(8 + 24, 6.25 + 24, 0);
@@ -71,12 +72,16 @@ public class Robot {
     }
 
 
-    public void setShootTarget() {  //will someday be right or left tilt
-//        if (a == Alliance.BLUE && shootTarget.getX() != 6)
-//            shootTarget = new Pose(6, 144 - 6, 0);
-//        else if (a == Alliance.RED && shootTarget.getX() != (144 - 6))
-//            shootTarget = shootTarget.mirror();
-
+    public void setShootTarget() {
+        if (a == Alliance.RED) { /// replace  placeholder Hive coordinates (36, 92, 108) with real field measurements
+            shootTarget = isRightTilt
+                    ? new Pose(144.0 - 36, 92, 0)
+                    : new Pose(144.0 - 36, 108, 0);
+        } else {
+            shootTarget = isRightTilt
+                    ? new Pose(36,92,0) /// Blue right-tilted cell
+                    : new Pose(36, 108, 0); /// Blue left tilted cell
+        }
     }
 
     public Pose getShootTarget() {
