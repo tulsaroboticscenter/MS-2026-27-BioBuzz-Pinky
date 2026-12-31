@@ -151,7 +151,7 @@ public class Tele extends CommandOpMode {
                 );
             }
 
-
+                    /// this is for the SetShootTarget
         if (gamepad2.dpad_left) {
             Robot.isRightTilt = false;
         } else if (gamepad2.dpad_right) {
